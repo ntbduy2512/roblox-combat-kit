@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+docs/PLAN.md
+docs/handoffs/
+docs/ab/

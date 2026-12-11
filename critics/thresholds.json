@@ -1,0 +1,17 @@
+{
+  "foot_slide": 0.05,
+  "ground_penetration": 0.02,
+  "ground_penetration_body": 0.2,
+  "joint_violations": 0,
+  "max_jump_deg": 35,
+  "impact_sharpness_frames": 3,
+  "trail_len": 8,
+  "peak_parts": 40,
+  "peak_emitters": 12,
+  "peak_particles": 400,
+  "leftovers_10s": 0,
+  "big_parts": { "count": 0, "size": 6, "window": 4 },
+  "opacity_violations": 0,
+  "core_max_transparency": 0.1,
+  "plant_residual": { "R15": 0.001, "R6_one_foot": 0.001, "R6_two_feet": 0.005 }
+}

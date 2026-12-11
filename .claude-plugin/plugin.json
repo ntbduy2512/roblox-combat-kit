@@ -1,0 +1,7 @@
+{
+  "name": "roblox-combat-kit",
+  "version": "0.1.0",
+  "description": "Combat move pipeline for Roblox: grill, move spec, Blender rig/pose/bake pushed through Studio MCP, Blender-mesh VFX on a small Luau helper lib, number critics and owner gates. R15 and R6.",
+  "author": { "name": "roblox-combat-kit" },
+  "keywords": ["roblox", "animation", "vfx", "blender", "combat"]
+}

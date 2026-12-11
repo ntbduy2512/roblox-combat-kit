@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roblox-combat-kit/move-spec",
+  "title": "Move spec",
+  "description": "One file per move, shared by the combat-animation and vfx skills. Frames are at `fps`. Gate 1 approves this file.",
+  "type": "object",
+  "required": ["id", "name", "fps", "rigs", "input", "animations", "phases", "impactFrame", "hitbox", "vfxCues"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Stable id; used for remotes, asset names, cue ids." },
+    "name": { "type": "string" },
+    "fps": { "type": "integer", "enum": [30, 60], "default": 30 },
+    "rigs": { "type": "array", "items": { "enum": ["R15", "R6"] }, "minItems": 1, "uniqueItems": true },
+    "input": {
+      "type": "object",
+      "required": ["kind", "key"],
+      "properties": {
+        "kind": { "enum": ["press", "hold_release", "combo"] },
+        "key": { "type": "string", "description": "Enum.KeyCode name, e.g. E" },
+        "minChargeSec": { "type": "number", "minimum": 0 },
+        "fullChargeSec": { "type": "number", "minimum": 0 },
+        "autoReleaseSec": { "type": "number", "minimum": 0 },
+        "cooldownSec": { "type": "number", "minimum": 0 }
+      }
+    },
+    "animations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "frames", "loop", "priority"],
+        "properties": {
+          "id": { "type": "string", "description": "e.g. charge_loop, release" },
+          "frames": { "type": "integer", "minimum": 1 },
+          "loop": { "type": "boolean" },
+          "priority": { "enum": ["Idle", "Movement", "Action", "Action2", "Action3", "Action4"] },
+          "plantedFeet": {
+            "type": "array",
+            "description": "Frame ranges where a foot must not slide (critic: foot slide).",
+            "items": { "type": "object", "required": ["foot", "from", "to"], "properties": { "foot": { "enum": ["left", "right"] }, "from": { "type": "integer" }, "to": { "type": "integer" }, "heel": { "type": "boolean", "description": "Heel may lift, toe stays planted (plant(heel=...)); rear foot of a punch or lunge." } } }
+          },
+          "markers": {
+            "type": "array",
+            "description": "KeyframeMarkers baked into the animation; server and client listen to these.",
+            "items": { "type": "object", "required": ["name", "frame"], "properties": { "name": { "type": "string" }, "frame": { "type": "integer", "minimum": 0 } } }
+          }
+        }
+      }
+    },
+    "phases": {
+      "type": "object",
+      "description": "Frame counts of the main attack animation.",
+      "required": ["startup", "active", "recovery"],
+      "properties": {
+        "startup": { "type": "integer", "minimum": 0 },
+        "active": { "type": "integer", "minimum": 1 },
+        "recovery": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "impactFrame": {
+      "type": "object",
+      "required": ["animation", "frame"],
+      "description": "The frame the move connects (melee) or releases (projectile). VFX cues with at=impact fire here.",
+      "properties": { "animation": { "type": "string" }, "frame": { "type": "integer", "minimum": 0 } }
+    },
+    "hitbox": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["box", "sphere", "projectile", "ray"] },
+        "size": { "type": "array", "items": { "type": "number" }, "minItems": 1, "maxItems": 3 },
+        "offset": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "From HumanoidRootPart, studs, local space." },
+        "window": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2, "description": "[from, to] frames, melee only." },
+        "projectile": {
+          "type": "object",
+          "properties": {
+            "speed": { "type": "number" },
+            "range": { "type": "number" },
+            "radius": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "[min charge, full charge]" },
+            "spawnAttach": { "type": "string", "description": "Attach point name, see helper lib Attach." }
+          }
+        },
+        "maxHitsPerTarget": { "type": "integer", "minimum": 1, "default": 1 }
+      }
+    },
+    "damage": {
+      "type": "object",
+      "properties": {
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "scale": { "enum": ["none", "charge_linear"] },
+        "knockback": { "type": "number", "description": "studs/s" }
+      }
+    },
+    "cancelWindows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["animation", "from", "to", "into"],
+        "properties": {
+          "animation": { "type": "string" },
+          "from": { "type": "integer" },
+          "to": { "type": "integer" },
+          "into": { "type": "array", "items": { "type": "string" }, "description": "Move ids or 'dash', 'block', 'any'." }
+        }
+      }
+    },
+    "vfxCues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "at", "effect"],
+        "properties": {
+          "id": { "type": "string" },
+          "at": { "type": "string", "description": "'impact', 'marker:<name>', 'hit', 'miss', 'charge_start', 'charge_end'" },
+          "effect": { "type": "string", "description": "Client effect module name under the move's VFX folder." },
+          "attach": { "type": "string", "description": "Attach point (RightHand, LeftHand, Root, Feet, Head, Torso) or 'world'." },
+          "lifetimeSec": { "type": "number", "description": "Hard cap; cleanup runs at this time even if the effect did not stop itself." },
+          "params": { "type": "object" }
+        }
+      }
+    },
+    "style": {
+      "type": "object",
+      "description": "Filled from the game profile's style tokens.",
+      "properties": {
+        "palette": { "type": "array", "items": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" } },
+        "family": { "type": "string" }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "description": "Owner approvals; skills fill these, owner confirms.",
+      "properties": {
+        "spec": { "$ref": "#/$defs/gate" },
+        "pose": { "$ref": "#/$defs/gate" },
+        "vfx": { "$ref": "#/$defs/gate" },
+        "look": { "$ref": "#/$defs/gate" }
+      }
+    }
+  },
+  "$defs": {
+    "gate": {
+      "type": "object",
+      "properties": {
+        "status": { "enum": ["pending", "approved", "changes_requested"] },
+        "attempts": { "type": "integer", "minimum": 0 },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

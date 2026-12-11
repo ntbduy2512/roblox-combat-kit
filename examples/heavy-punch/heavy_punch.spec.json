@@ -1,0 +1,73 @@
+{
+  "id": "heavy_punch",
+  "name": "Heavy Punch",
+  "fps": 30,
+  "rigs": ["R15", "R6"],
+  "input": { "kind": "press", "key": "R", "cooldownSec": 2.5 },
+  "animations": [
+    {
+      "id": "heavy_punch",
+      "frames": 46,
+      "loop": false,
+      "priority": "Action",
+      "plantedFeet": [
+        { "foot": "left", "from": 0, "to": 45 },
+        { "foot": "right", "from": 0, "to": 45, "heel": true }
+      ],
+      "markers": [
+        { "name": "windup_peak", "frame": 12 },
+        { "name": "impact", "frame": 18 },
+        { "name": "recover", "frame": 22 }
+      ]
+    }
+  ],
+  "phases": { "startup": 18, "active": 4, "recovery": 24 },
+  "impactFrame": { "animation": "heavy_punch", "frame": 18 },
+  "hitbox": {
+    "kind": "box",
+    "size": [4, 5, 5],
+    "offset": [0, 0.5, -3.5],
+    "window": [18, 21],
+    "maxHitsPerTarget": 1
+  },
+  "damage": { "min": 22, "max": 22, "scale": "none", "knockback": 38 },
+  "cancelWindows": [
+    { "animation": "heavy_punch", "from": 34, "to": 45, "into": ["dash", "block"] }
+  ],
+  "vfxCues": [
+    {
+      "id": "windup_glint",
+      "at": "marker:windup_peak",
+      "effect": "WindupGlint",
+      "attach": "RightHand",
+      "lifetimeSec": 0.4,
+      "params": { "size": 1.2 }
+    },
+    {
+      "id": "impact_burst",
+      "at": "impact",
+      "effect": "ImpactBurst",
+      "attach": "RightHand",
+      "lifetimeSec": 0.8,
+      "params": { "ringRadius": 3.5, "shards": 6 }
+    },
+    {
+      "id": "hit_shock",
+      "at": "hit",
+      "effect": "HitShock",
+      "attach": "world",
+      "lifetimeSec": 0.6,
+      "params": { "ringRadius": 2.5 }
+    }
+  ],
+  "style": {
+    "palette": ["#FF7A1A", "#FFD27A", "#3A1A0A"],
+    "family": "ember"
+  },
+  "gates": {
+    "spec": { "status": "approved", "attempts": 1, "notes": "Worked example. Heavy table: startup 18 (16-24), active 4 (3-5), recovery 24 (20-28)." },
+    "pose": { "status": "pending", "attempts": 0 },
+    "vfx": { "status": "pending", "attempts": 0 },
+    "look": { "status": "pending", "attempts": 0 }
+  }
+}
